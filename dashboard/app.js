@@ -1,6 +1,7 @@
-/* Launch Radar v4 dashboard. All data comes from data.js (window.RADAR); nothing is fetched.
-   The detail view's recompute() re-runs the model's arithmetic in the browser from the published
-   fit, so any number the page states can be checked against the code that states it. */
+/* Launch Radar v4 dashboard. All data comes from data.js (window.RADAR);
+   nothing is fetched. The detail view re-runs the model's arithmetic in
+   the browser from the published fit, so any number the page states can
+   be checked against the code that states it. */
 (function () {
   'use strict';
   var R = window.RADAR;
@@ -123,6 +124,8 @@
       breakeven: breakeven, farmers: farmers
     };
   }
+  // Test hook for the build's own verification (not part of the page's UI).
+  window.__radarRecompute = recompute;
 
   /* ---------- header ---------- */
   function renderHeader() {
@@ -244,12 +247,11 @@
     }).join('');
     var v = L.validation;
     function splitRow(label, s) {
-      return '<tr><td>' + label + '</td><td class="num">' + (s.median_ape * 100).toFixed(2) + '%</td><td class="num">' + s.median_mult_miss.toFixed(2) + '×</td><td class="num">' + s.within_2x_pct + '%</td><td class="num">' + s.tested + '</td></tr>';
+      return '<tr><td>' + label + '</td><td class="num">' + (s.median_ape * 100).toFixed(2) + '%</td><td class="num">' + s.typical_miss_factor.toFixed(2) + '×</td><td class="num">' + s.within_2x_pct + '%</td><td class="num">' + s.tested + '</td></tr>';
     }
-    el('validation-body').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Pass</th><th class="num">Median error</th><th class="num">Typical miss</th><th class="num">Within 2×</th><th class="num">Tested</th></tr></thead><tbody>' +
+    el('validation-body').innerHTML =
       splitRow('Slug-hash half split', v.half) + splitRow('Five-fold cross-validation', v.fivefold) +
-      splitRow('Older half → newer half', v.temporal) + splitRow('Leave-one-category-out', v.category_holdout) +
-      '</tbody></table></div><p class="small">Typical miss (five-fold): a held-out protocol lands within ' + v.typical_miss_factor.toFixed(2) + '× of its market value, half the time. The headline number is the five-fold pass, because it prices every training protocol out-of-fold.</p>';
+      splitRow('Older half → newer half', v.temporal) + splitRow('Leave-one-category-out', v.category_holdout);
     el('interval-body').innerHTML = '<dl class="kv"><dt>Band</dt><dd>' + esc(L.interval.coverage) + '</dd>' +
       '<dt>Realised coverage</dt><dd>' + L.interval.realized_coverage_pct + '% of held-out anchors inside their band (target 80%)</dd>' +
       '<dt>Global band</dt><dd>×' + L.interval.global_low_mult.toFixed(2) + ' to ×' + L.interval.global_high_mult.toFixed(2) + ' around the fitted value, before per-category shrinkage</dd></dl>';
