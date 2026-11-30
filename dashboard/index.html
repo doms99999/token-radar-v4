@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Radar — pre-token protocols ranked by stated implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <h1>Launch Radar</h1>
+      <p class="tagline">Every pre-token protocol on the watchlist, ranked by stated implied value — the fitted launch value, weighted by launch odds.</p>
+      <p class="meta" id="meta-line">Loading the snapshot…</p>
+    </div>
+    <div class="masthead-stats" id="masthead-stats"></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab active" data-view="board" role="tab" aria-selected="true">Board</button>
+    <button class="tab" data-view="live" role="tab" aria-selected="false">Live tokens</button>
+    <button class="tab" data-view="model" role="tab" aria-selected="false">Model &amp; ledger</button>
+  </nav>
+</header>
+<main>
+  <section id="view-board" class="view active" aria-label="Ranked board">
+    <div class="controls">
+      <label>Search <input id="q" type="search" placeholder="name or slug…" autocomplete="off"></label>
+      <label>Category
+        <select id="f-cat"><option value="">All categories</option></select>
+      </label>
+      <label>Chain
+        <select id="f-chain"><option value="">All chains</option></select>
+      </label>
+      <label>Verdict
+        <select id="f-verdict">
+          <option value="">All verdicts</option>
+          <option value="strong">Strong</option>
+          <option value="worthwhile">Worthwhile</option>
+          <option value="thin">Thin</option>
+        </select>
+      </label>
+      <label class="check"><input id="f-watch" type="checkbox"> Watchlist only</label>
+      <label class="check"><input id="f-pin" type="checkbox"> Pinned only</label>
+      <label>Sort
+        <select id="sort">
+          <option value="value">Implied value ↓</option>
+          <option value="tvl">TVL ↓</option>
+          <option value="odds">Launch odds ↓</option>
+          <option value="ratio">Farm ratio ↓</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </label>
+      <button id="export-csv" type="button">Export CSV</button>
+      <button id="clear-filters" type="button">Clear</button>
+    </div>
+    <p class="count" id="count-line"></p>
+    <div class="table-wrap">
+      <table id="board-table">
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>Protocol</th>
+            <th class="num">Implied value</th>
+            <th class="num">Fitted value</th>
+            <th class="num">Launch odds</th>
+            <th class="num">TVL</th>
+            <th class="num">7d</th>
+            <th>Farm verdict</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <p class="hint">Click a row for the detail view: model workings, farm plan, and the what-if sandbox.</p>
+  </section>
+
+  <section id="view-live" class="view" aria-label="Live tokens">
+    <p class="lede">Tokened protocols are the training set: the market's own values beside the model's fitted values. The top 24 by market cap are shown.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Protocol</th><th class="num">Market cap</th><th class="num">TVL</th><th class="num">Mcap / TVL</th><th class="num">7d</th></tr>
+        </thead>
+        <tbody id="live-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-model" class="view" aria-label="Model and ledger">
+    <div class="ledger-grid">
+      <div class="card">
+        <h2>How the value is fitted</h2>
+        <div id="fit-summary"></div>
+        <h3>Terms the held-out tests admitted</h3>
+        <div id="terms-list"></div>
+      </div>
+      <div class="card wide">
+        <h2>Term audit — every candidate, both held-out tests</h2>
+        <p class="small">A term ships only when it lowers the error on <strong>both</strong> tests: the five-fold cross-validation error and the walk-forward error (fit on the older half by listing date, priced on the newer half). The placebo is a scramble of the slug hash; it carries no information and is never shipped.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Term</th><th class="num">5-fold base</th><th class="num">5-fold tested</th><th class="num">Δ 5-fold</th><th class="num">Walk-fwd base</th><th class="num">Walk-fwd tested</th><th class="num">Δ walk-fwd</th><th>Shipped?</th></tr></thead>
+          <tbody id="audit-body"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>Category factors</h2>
+        <p class="small">Median residual per category, shrunk toward one by sample size and capped at ×6. A category with few observations borrows most of its factor from the market.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Category</th><th class="num">Factor</th><th class="num">Train n</th></tr></thead>
+          <tbody id="cat-body"></tbody>
+        </table></div>
+        <h2>Growth factors</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Weekly change</th><th class="num">Factor</th><th class="num">Train n</th></tr></thead>
+          <tbody id="growth-body"></tbody>
+        </table></div>
+        <h2>Launch odds by age</h2>
+        <p class="small">Survival is the share of launches that happen after a given age, read off the whole universe's Kaplan-Meier curve. A protocol still tokenless at that age is priced on the share that remains.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Age band</th><th class="num">Protocols</th><th class="num">Tokened</th><th class="num">Survival</th><th class="num">Multiplier</th></tr></thead>
+          <tbody id="age-body"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>Validation</h2>
+        <div id="validation-body"></div>
+        <h2>Value range</h2>
+        <div id="interval-body"></div>
+        <h2>Self-checks</h2>
+        <ul id="checks-list" class="checks"></ul>
+        <h2>Assumptions</h2>
+        <ul class="assumptions">
+          <li>Community allocation: 5% of the launch's fully diluted value reaches the community.</li>
+          <li>Farmer crowd: fitted value ÷ $2,500, floored at 5,000 and capped at 200,000 wallets.</li>
+          <li>Farmer time: $5 an hour; a plan's cost counts its fees plus its hours.</li>
+          <li>Gas: a fixed table per chain (Ethereum $4.50, Solana $0.02, BNB Chain $0.20, Base $0.05, Arbitrum $0.12, Polygon $0.02, others $0.40); every plan is routed through the protocol's cheapest chain.</li>
+          <li>Strong at 3× the plan's full cost, worthwhile at 1×, thin below.</li>
+          <li>Implied value is a stated estimate from the snapshot's own figures, not a forecast and not financial advice.</li>
+        </ul>
+      </div>
+      <div class="card wide">
+        <h2>Anchors — the training set, market value beside fitted value</h2>
+        <p class="small">Every tokened protocol the fit trained on, sorted by market cap. The fit is tested held-out four ways; these fitted values are the in-sample read, and the validation table above is the honest one.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Protocol</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Fitted value</th><th class="num">Ratio</th></tr></thead>
+          <tbody id="anchors-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="detail" class="detail" hidden aria-label="Protocol detail">
+    <button id="detail-close" type="button">← Back to the board</button>
+    <div id="detail-body"></div>
+  </section>
+</main>
+<footer>
+  <p id="foot-line"></p>
+  <p class="small">Launch Radar is a stated estimate built from one sealed DefiLlama snapshot. Implied values are not forecasts and not financial advice. Dashboard data: <code>data.js</code>, generated from the snapshot by <code>main.ts</code>.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
