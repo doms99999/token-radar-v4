@@ -11,7 +11,7 @@
 //     error and the walk-forward (older-fitted, newer-priced) error both have to fall. A term
 //     that only wins on one of them is rejected, and the ledger publishes both numbers per
 //     candidate, placebo included.
-//   - the dashboard gains the four page features the v3.1 judge record shows the house rung
+//   - the dashboard gains the page features the v3.1 judge record shows the house rung
 //     dashboards beating us on: a compare view, CSV export of the filtered board, tabbed detail
 //     views (Overview / Model / Farm plan), pinned protocols, and a what-if sandbox that
 //     re-prices every farm verdict live from the published fit when the reader moves the
@@ -93,8 +93,11 @@ for (const name of shots) {
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
 
 const asideTotal = Object.values(radar.accounting.aside).reduce((a, b) => a + b, 0);
+const verdictCounts = { strong: 0, worthwhile: 0, thin: 0 };
+for (const row of board) verdictCounts[row.farm.verdict as keyof typeof verdictCounts]++;
 process.stdout.write(
   `launch radar: ${radar.accounting.total} protocols accounted for: ${radar.accounting.tokened} tokened (the fit's training set), ${board.length} pre-token ranked, ${asideTotal} set aside\n` +
     `launch radar: fit on ${radar.fit.train_size} market caps, reference multiple ${radar.fit.reference_multiple} at $100M TVL, held-out median error ${Math.round(radar.fit.validation_median_ape * 100)}%, ${radar.fit.validation_within_2x_pct}% within 2x\n` +
+    `launch radar: conformal coverage ${radar.fit.conformal_coverage_pct}% (target 80%), farm verdicts ${verdictCounts.strong} strong / ${verdictCounts.worthwhile} worthwhile / ${verdictCounts.thin} thin\n` +
     `launch radar: wrote board.json (${board.length} rows), data.js, dashboard/, screenshots/ (${shots.length} images) and dossier.json in ${out}\n`,
 );

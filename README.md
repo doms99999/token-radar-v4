@@ -30,6 +30,10 @@ closes exactly that gap:
   the weekly-change term is the only one that passes both (five-fold −1.93%, walk-forward
   −1.18%); log age fails the walk-forward test and chain count fails both, so neither ships.
   The fitted values are unchanged from v3.1; the admission is now provable instead of asserted.
+- **One data fix from the v4 build:** `data.js` publishes the pricing line's intercept and slope
+  at full precision, not rounded, so the browser recompute in the detail view agrees with the
+  published fitted values on all 197 rows — an earlier rounded publish left one row $178 off
+  against a $150 tolerance.
 
 ## How the value is fitted
 
