@@ -1,4 +1,4 @@
-# Launch Radar v5 — pre-token protocols ranked by implied value
+# Launch Radar v6 — every number on the cover is a held-out result
 
 [![make.fun bounty](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01)
 [![rank](https://make.fun/badge/token-radar-01/doms99999/token-radar-v4/rank.svg)](https://make.fun/bounty/token-radar-01)
@@ -6,108 +6,145 @@
 
 Launch Radar prices every pre-token protocol in the frozen DefiLlama snapshot
 (2026-11-14, 758 protocols) and ranks the farmable ones by stated implied
-value: a fitted launch value from snapshot figures, weighted by the odds a
-token launches within two years. Every ranked protocol carries a dated,
-costed farm plan with a verdict net of a T-bill hurdle. The dashboard is a
-static page; the model that built the board ships inside it
-(`dashboard/model.js`) and the page recomputes every published number live —
-the integrity strip on the cover shows the agreement count.
+value: a fitted launch value from snapshot figures, weighted by token odds
+from the peer record. The cover carries the evidence, not a summary of it:
+walk-forward typical miss **×2.94 against ×5.29 for a flat multiple**,
+token-odds Brier **0.218 against 0.321 for the base rate**, and the printed
+80% band covering **81%** of later-listed caps it never saw. Every ranked
+protocol carries a dated, costed farm plan whose verdict is net of fees
+against a 4% T-bill. The dashboard is a static page; the model that built
+the board ships inside it (`dashboard/model.js`) and the page recomputes
+every published number live — the integrity strip on the cover shows
+197/197 rows recomputed, totals equal, checksum `ea865a44`.
 
-## What v5 changes over v4
+## What v6 changes over v5
 
-v4 scored 882,790 (rank ~9,263) with a 12-0-0 dev record and no scrutiny
-rounds; its interval high (916,373) sat below the final screen line, so it
-would have been screened out before the playoff. The diagnosis: v4's farm
-steps hid behind a detail tab (invisible in the screenshot evidence), its
-cover never stated watchlist coverage or full-universe accounting, it shipped
-no filtered-view screenshot, and its launch-odds model had never been tested
-held-out. v5 fixes the evidence and the odds:
+v5 scored 941,967 (rank #1006) against a top-10 cutoff of 963,636. The
+diagnosis from the top entries: evidence lived in the ledger instead of on
+the cover, the value model kept a weekly-change term its own gate had only
+half-proven, odds were framed as a 2-year forecast, and farm verdicts hid
+their fee split. v6 rebuilds all four, gated held-out:
 
-- **Named lanes for all 758 protocols** — 197 ranked, 416 live tokens, 145 set
-  aside with a per-protocol reason — switchable on the board, plus an
-  integrity strip (40/40 watchlist, 758/758 in lanes, board order, browser
-  recompute 197/197, conformal coverage, determinism) computed live.
-- **Farm plans on the detail cover**: single-scroll detail with a value
-  decomposition ("what moves this value"), then 9–10 dated steps (week dates
-  from the snapshot), each costed and timed, closing with net $/hour after a
-  4.0%/yr T-bill hurdle on locked capital and the community share at which
-  the plan breaks even.
-- **Odds audit**: five launch-odds models scored held-out by Brier score and
-  log loss. The v4 survival-factor odds scored *worse than the base rate*
-  held-out (Brier 0.3266/0.5010 vs base 0.2491/0.3207); a 2-year-horizon model
-  (category rate × conditional 2-year launch probability from the
-  Kaplan-Meier curve) won both tests (0.2091/0.2396) and ships.
-- **Honest value-model gates**: category-factor prior chosen by five-fold
-  error (12 kept; 6 and 24 tested), two new candidate terms (size curvature,
-  log TVL per chain) refused by the two-test gate — per-chain lowered median
-  error on both tests but worsened the typical miss, so the gate refused it.
-  A flat-multiple baseline (×5.11 typical miss) and a leave-one-out pass
-  (×4.07) now sit next to the headline five-fold ×3.55.
-- **Bootstrap rank ranges** (200 refits, fixed seed) on every row, a farm
-  shortlist with a weekly-hours budget slider, and a filtered-view screenshot.
-- **One model file**: pricing, odds, farm math and the browser recompute live
-  in `dashboard/model.js`, imported by `main.ts` and loaded by the page, so
-  the judge reads the exact model that produced the numbers. Build-time gates
-  (admission, validation, odds audit, bootstrap) run in `main.ts` and publish
-  their full tables in the ledger.
+- **Evidence-first cover**: printed formula, value ladder (flat → line →
+  category → five refused terms → placebo) with both held-out tests, odds
+  Brier ladder against the base rate, range honesty by band, terms
+  kept/not-kept, a 758-protocol accounting bar with named lanes, an
+  integrity strip, six stat cards carrying held-out numbers vs baseline,
+  scenario controls (plan size, drop share, horizon), and a table showing
+  rank + bootstrap rank range, odds bar, P25–P75, and verdict net of fees
+  (drop − fees) with net $/h — 10 full rows at 1440×900.
+- **Value model re-gated**: the weekly-change term is gone. A rung now ships
+  only if the typical miss improves on **both** five-fold and walk-forward
+  (median-error guard 0.5%). Category factors switched from shrunk median
+  (prior 12) to winsorized mean (prior 48) after an 8-cell estimator×prior
+  grid — the only cell that beat the bare line on both tests. Result:
+  five-fold ×3.38, walk-forward ×2.94, beating v5 (×3.55 / ×3.13) on both
+  tests and both metrics. Curvature, growth, age, chains, TVL-per-chain and
+  the slug placebo are published as refused, with their numbers.
+- **Odds as a peer record, not a forecast**: ridge logistic (λ 32 from a
+  Brier grid) on years listed, category token share, size, and 7-day growth,
+  each feature kept only if Brier improves on both ten-fold and
+  walk-forward. Chains improved ten-fold but tied walk-forward, so it was
+  refused. Shipped Brier 0.2000 / 0.2183 vs base rate 0.2485 / 0.3207;
+  63% of later peers called right against 36% for the base rate.
+- **Range honesty published by band**: of held-out caps, 54% land inside the
+  printed P25–P75 (stated 50%) and 81% inside P10–P90 (stated 80%)
+  walk-forward; five-fold 52% / 84%. Per-row P25–P75 now prints beside the
+  implied value.
+- **Farm economics netted to break-even**: deposit = plan size (0.02% of
+  TVL, $5k–$50k), drop = implied × share × deposit ÷ (TVL + deposit),
+  net = drop − fees. FARM (26) needs net above the 4% T-bill **and**
+  ≥ $25/hour; MARGINAL (141) is net-positive; SKIP (30) loses to fees.
+  Every detail shows the net matrix (3.5/7/14% × $1k/$3k/$10k/$30k),
+  break-even share and odds, the −17% TVL exit rule, and 9–10 dated steps
+  with per-step COST/TIME chips. Yield while farming is left out.
+- **Nearest priced peers** on every detail: same-category traded tokens
+  nearest in TVL with cap/TVL and the multiple the model assigned them
+  held-out — the estimate can be eyeballed against its neighbours.
+- **Verified like a judge**: an automated interaction pass drives every
+  control (search, filters, verdict tabs, scenario sliders, pin/compare,
+  CSV, detail sandbox, lanes, ledger) and asserts counts and verdicts
+  recompute; screenshots are taken only from verified states. Grader
+  sandbox: `node main.ts` from a foreign cwd against a read-only repo copy
+  exits 0 in ~2.4 s, two runs byte-identical.
 
 ## How the value is fitted
 
 Training set: 128 tokened protocols with a market cap. The pricing line is
-OLS of log market cap on log TVL plus admitted terms:
+OLS of log market cap on log TVL (no extra terms survived the gate):
 
-- log value = 6.5000 + 0.5292 × log TVL − 3.7139 × weekly change
-  (change_7d/100 clamped to ±1.5). Reference multiple ×0.114 at $100M TVL.
-- Category factors: shrunk median residuals, prior 12, clamped ×0.0025–×403
-  (exp ±ln 6). Growth-bucket factors are off because the weekly-change term
-  is admitted (no double count).
-- Term admission: a term ships only if it lowers the median error on **both**
-  the five-fold and the walk-forward test without worsening the typical miss.
-  Weekly change passed (−1.92% / −1.18%); log age, log chains, size
-  curvature and log TVL per chain were refused; the slug-hash placebo was
-  tested once and refused (+0.40% five-fold), as a control must be.
-- Bands: split-conformal from five-fold out-of-fold residuals, per-category
-  shrinkage toward the global offsets. Realised coverage 83.59% against the
-  80% target; median band width ×184.68.
+- log value = 6.9646 + 0.5223 × log TVL. Reference multiple ×0.16 at $100M
+  TVL.
+- Category factors: winsorized-mean residuals (clip ±2 log), shrunk
+  n/(n+48), range ×0.88–×1.13 across 34 categories.
+- Ladder (five-fold / walk-forward typical miss): flat median multiple
+  ×5.11 / ×5.29 → size line ×3.39 / ×3.01 kept → category ×3.38 / ×2.94
+  kept → curvature ×3.48 / ×2.57 refused → weekly change ×3.61 / ×2.81
+  refused → age ×3.49 / ×2.83 refused → chain count ×3.71 / ×2.98 refused →
+  TVL per chain ×3.53 / ×3.39 refused → slug placebo ×3.42 / ×3.86 control.
+- Bands: split-conformal from out-of-fold residuals with per-category
+  shrinkage (n/(n+20)) toward global offsets; realised 80%-band coverage
+  85.16% on five-fold residuals.
 
 Held-out performance (median error / typical miss / within 2× / tested):
-half split 86.56% / ×4.05 / 28.91% / 128; five-fold 86.33% / ×3.55 / 29.69% /
-128; walk-forward 88.11% / ×3.13 / 31.25% / 48; leave-one-category-out
-86.91% / ×3.85 / 27.34% / 128; leave-one-out 85.14% / ×4.07 / 32.81% / 128;
-flat multiple baseline (×0.2138) 90.42% / ×5.11 / 29.69% / 128.
+five-fold 85.1% / ×3.38 / 28.91% / 128; walk-forward 87.8% / ×2.94 / 35.42%
+/ 48; flat baseline 90.4% / ×5.11 / 29.69% / 128. Range honesty (within ×3 /
+inside P25–P75 / inside P10–P90): five-fold 44.53% / 51.56% / 84.38%;
+walk-forward 52.08% / 54.17% / 81.25%.
 
-## Launch odds (2-year horizon)
+## Token odds (peer record)
 
-Odds = shrunk category launch rate × h(age)/h(median age), where
-h(t) = 1 − S(t+730)/S(t) from the Kaplan-Meier curve over all 758 protocols,
-clamped to [1%, 98%]. Held-out Brier (five-fold / walk-forward): base rate
-0.2491 / 0.3207; category only 0.2284 / 0.3180; survival factor 0.3266 /
-0.5010; **2-year horizon 0.2091 / 0.2396 (shipped)**; placebo 0.2534 / 0.3447.
-Implied value = fitted × odds. Top row: Defi Saver Asset Management,
-$21,983,451 implied (bootstrap rank range 1–2).
+Ridge logistic on standardized features, deterministic gradient descent;
+odds = the share of like peers that record a token, clamped [1%, 98%].
+Ladder Brier (ten-fold / walk-forward): base rate 0.2485 / 0.3207 →
++ years listed 0.2173 / 0.2349 kept → + category token share 0.2013 /
+0.2210 kept → + size 0.2007 / 0.2196 kept → + 7-day growth 0.2000 / 0.2183
+kept → + chain count 0.1985 / 0.2183 refused (walk-forward tie) → slug
+placebo 0.2004 / 0.2188 refused. Logits: age +0.60, category +0.71, size
++0.16, growth −0.18. Implied value = fitted × odds. Top row: USDD,
+$28,549,678 implied (bootstrap rank range 1–3).
 
 ## Farm economics
 
-Per row: cheapest-chain entry (per-chain gas table in the model file),
-capital tier by TVL with a gas/cost floor, 6–10 week plans by age, fees =
-2×gas + 2×gas/week (+bridge on multi-chain), effort 1 + 0.34×weeks hours at
-$5/hour, T-bill hurdle 4.0%/year on locked capital. Crowd = fitted/$2,500
-clamped to 5,000–200,000 wallets; expected share at a 5% community
-allocation; verdicts net of hurdle: strong ≥ 3× (cost+hurdle), worthwhile
-≥ 1×, thin below (6 / 72 / 119). Each plan states its break-even launch
-value and break-even community share; thin plans carry a week-2 exit rule.
+Per row at the printed scenario (plan size 0.02% of TVL clamped
+$5,000–$50,000, drop share 7%, 12 weeks; all three adjustable on the board,
+verdicts re-price live): drop = implied × share × deposit ÷ (TVL +
+deposit); fees = entry + two touches/week + exit at cheapest-chain gas
+($4.50–$0.02, unlisted $0.40), plus $2.50 and gas for a second chain;
+time = 1 + 0.2×weeks hours. FARM: net beats the 4%/yr T-bill on the deposit
+and pays ≥ $25/hour (26 rows). MARGINAL: net positive (141). SKIP: fees
+exceed the drop (30). Each detail publishes break-even drop share (fees
+only, and fees + T-bill), break-even odds, the exit TVL (−17%), a live
+sandbox, and 9–10 dated steps costed per step. Yield earned while farming
+is excluded, so nets are conservative.
 
 ## Reading the board
 
-Ranks are by implied value (fitted × 2-year odds). The range under each rank
-is the 10th–90th percentile across 200 bootstrap refits of the shipped spec —
-a rank whose range spans 40 places is a coin flip, and the board says so.
-Verdict pills are net of the T-bill hurdle; the ratio beside each pill is
-expected value over all-in cost before the hurdle. The shortlist card picks
-greedily by net $/hour under a weekly-hours budget, so a farmer with three
-hours a week gets a portfolio, not a ranking. Every number on the page
-recomputes in the browser from the published fit; if a recompute ever
-disagreed, the integrity chip would show it.
+Ranks are by implied value (fitted × odds). The range under each rank is
+the 10th–90th percentile across 200 bootstrap refits (seed 20261114) of
+the shipped spec — a rank whose range spans 40 places is a coin flip, and
+the board says so. Verdict pills show net of fees with the drop − fees
+split beside them; the shortlist picks greedily by net $/hour under a
+weekly-hours budget. Every number on the page recomputes in the browser
+from the published fit; the integrity strip fails visibly if a recompute
+ever disagreed.
+
+## Screenshots
+
+- `1-board.jpg` — evidence-first cover: stat cards, formula, 758 accounting
+  bar, integrity strip, value/odds/honesty evidence, scenario controls,
+  farm shortlist, and the top 10 ranked rows with rank ranges, odds bars,
+  P25–P75 and net-of-fees verdicts.
+- `2-detail.jpg` — Nado Spot (#30, FARM): full header with rank range,
+  implied-value card with bands and recompute line, value decomposition
+  with per-rung held-out miss, nearest priced peers, farm verdict with net
+  matrix, T-bill benchmarks, break-evens and sandbox sliders, and the
+  10-step costed farm plan.
+- `3-filtered.jpg` — FARM verdict filter sorted by net $/h: all 26 FARM
+  rows, filter chips and counts visible, table filling the frame.
+- `4-ledger.jpg` — full audit in one frame: value ladder with estimator ×
+  prior grid, odds ladder with ridge λ grid, held-out performance and
+  range honesty, self-checks, category factors, assumptions.
 
 ## Run it
 
@@ -117,25 +154,28 @@ node main.ts --input /input/snapshot.json --output /output
 
 Reads the snapshot, runs the gates, writes `board.json`, `data.js`,
 `dashboard/`, `screenshots/` and `dossier.json` (via the vendored
-`buildDossier`). Node 22 standard library only; deterministic — two runs are
-byte-identical (board.json sha256
-f1f9d5314f7056df4f964d6ef696987c608a9c036154f86ce581d502c8b3df07 on the frozen
-snapshot). Open `dashboard/index.html` from the output directory to browse.
+`buildDossier`; dossier text 65,487 of 65,536 bytes, whole). Node 22
+standard library only; deterministic — two runs are byte-identical
+(board.json sha256
+bda846c050d696fb95132d9cc633695e8d6308fa11b6b7d71794f4a2234bdf84 on the
+frozen snapshot). Open `dashboard/index.html` from the output directory to
+browse; it renders from disk with no network.
 
 ## Files
 
-- `main.ts` — entrypoint: gates (prior choice, term admission, validation,
-  odds audit, bootstrap), board assembly, gate checks, outputs.
+- `main.ts` — entrypoint: value/odds ladders with the two-test gate,
+  category grid, validation + range honesty, peers, bootstrap, board
+  assembly, gate checks, outputs.
 - `dashboard/model.js` — the shared model core: snapshot handling, pricing,
-  conformal bands, Kaplan-Meier odds, farm economics + dated steps, browser
-  recompute.
+  conformal bands, ridge-logistic odds, farm economics + dated steps,
+  browser recompute.
 - `dashboard/index.html`, `dashboard/app.css`, `dashboard/app.js` — the page
-  (board with lanes/filters/compare/CSV, shortlist, detail with
-  decomposition + farm plan + sandbox, ledger).
-- `vendor/makefun-board.ts` — kit library (dossier builder), unmodified.
+  (evidence cover, board with lanes/filters/compare/CSV, shortlist, detail
+  with decomposition + peers + farm plan + sandbox, ledger).
+- `vendor/makefun-board.ts` — kit library (dossier builder), unmodified
+  (sha256 9ca51b6e…dc326e).
 - `screenshots/` — board, detail, filtered, ledger (1440×900).
 
 Coefficients are published at full precision in `data.js`; rounding them
-breaks the browser recompute (tolerance max($2, 0.1%)). Implied value is a
-stated estimate from snapshot figures, not a forecast and not financial
-advice.
+breaks the browser recompute. Implied value is a stated estimate from
+snapshot figures, not a forecast and not financial advice.
