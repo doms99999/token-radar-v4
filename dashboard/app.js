@@ -1,5 +1,4 @@
-/* Launch Radar page: renders window.RADAR, recomputes every row live,
-   re-prices farm verdicts under the scenario controls. */
+/* Launch Radar page: renders window.RADAR, recomputes rows live. */
 (function(){
 "use strict";
 var D=window.RADAR,M=window.RadarModel,F=D.fit,L=D.ledger;
@@ -19,12 +18,11 @@ function tbl(head,rows,cls){return"<table"+(cls?' class="'+cls+'"':"")+"><thead>
 head.map(function(h){return h[0]==="!"?'<th class="l">'+h.slice(1)+"</th>":"<th>"+h+"</th>";}).join("")+
 "</tr></thead><tbody>"+rows.map(function(r){return"<tr>"+r.map(function(c,i){return"<td"+(head[i][0]==="!"?' class="l"':"")+">"+c+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table>";}
 
-/* scenario + live farm recompute */
 var sc={planPct:.0002,share:.07,weeks:12};
 function farmOf(r){return M.farmEconomics({tvl:r.tvl_usd,chains:r.chains,ageDays:r.age_days},r.model.fitted_fdv_usd,r.model.launch_odds,sc);}
 function verdictCounts(){var c={strong:0,worthwhile:0,thin:0};D.rows.forEach(function(r){c[farmOf(r).verdict_net]++;});return c;}
 
-/* integrity strip: recompute, order, totals, checksum — all live */
+/* integrity strip: live recompute checks */
 var agree=0;
 D.rows.forEach(function(r){var rc=M.recomputeRow(F,r);
 if(Math.abs(rc.fitted-r.model.fitted_fdv_usd)<=Math.max(2,r.model.fitted_fdv_usd*.001)&&
@@ -46,14 +44,14 @@ $("meta").textContent="DefiLlama "+D.as_of+" · model "+D.model_version+", refit
 var oddsBase=L.odds_ladder[0],oddsShip=L.odds_ladder.filter(function(r){return r.kept;}).pop();
 var hon=L.range_honesty.temporal,h5=L.range_honesty.fivefold;
 function statCards(){var vc=verdictCounts();
-var best=D.rows.slice().sort(function(a,b){return farmOf(b).net_usd_per_hour-farmOf(a).net_usd_per_hour;})[0];
+var best=D.rows.filter(function(r){return farmOf(r).verdict_net==="strong";}).sort(function(a,b){return farmOf(b).net_usd_per_hour-farmOf(a).net_usd_per_hour;})[0]||D.rows[0];
 var S=function(t,b,s){return'<div class="stat"><span>'+t+"</span><b>"+b+"</b><small>"+s+"</small></div>";};
 $("stats").innerHTML=
 S("Walk-forward miss","×"+F.wf_typical_miss+" <i>vs ×"+F.flat_wf_miss+" flat</i>","five-fold ×"+F.typical_miss_factor+" · "+F.train_size+" tokens")+
 S("Range honest?",Math.round(hon.in50Pct)+"% · "+Math.round(hon.in80Pct)+"%","P25–P75 · P10–P90 (stated 50·80)")+
 S("Odds Brier vs base",oddsShip.brier_temporal.toFixed(3)+" <i>vs "+oddsBase.brier_temporal.toFixed(3)+"</i>","walk-fwd · "+oddsShip.right_temporal+"% right vs "+oddsBase.right_temporal+"%")+
 S("Terms kept",L.kept_value+" value · "+L.kept_odds+" odds","rest shown below, not used")+
-S("Worth farming",vc.strong+" of "+D.rows.length,"best "+esc(best.name)+" "+M.fmtMoney(farmOf(best).net_usd_per_hour)+"/h")+
+S("Worth farming",vc.strong+" of "+D.rows.length,"best "+(vc.strong?"FARM ":"net ")+esc(best.name)+" "+M.fmtMoney(farmOf(best).net_usd_per_hour)+"/h")+
 S("Watchlist ranked",watchOn+" / "+D.watchlist_size,"+"+D.accounting.ranked_offlist+" off-list ranked");}
 $("formula").innerHTML="<b>Implied value = TVL × fitted multiple</b> (value if a token launches) <b>× token odds</b> (peer record). "+
 "Launch value "+money(Math.exp(F.intercept+F.slope*Math.log(1e8)))+" at $100M TVL × exp("+F.slope.toFixed(3)+" × ln(TVL/$100M)), "+F.train_size+" tokens. Rank = launch worth; verdict = farm net of fees.";
@@ -104,14 +102,14 @@ var key={implied:function(r){return-r.implied_value_usd;},tvl:function(r){return
 odds:function(r){return-r.model.launch_odds;},netph:function(r){return-farmOf(r).net_usd_per_hour;},name:function(r){return r.name;}}[state.sort];
 return rows.sort(function(a,b){var ka=key(a),kb=key(b);return ka<kb?-1:ka>kb?1:a.rank-b.rank;});}
 function shortlistHtml(){var cand=D.rows.map(function(r){return{r:r,f:farmOf(r)};})
-.filter(function(x){return x.f.verdict_net!=="thin";})
+.filter(function(x){return x.f.verdict_net==="strong";})
 .sort(function(a,b){return b.f.net_usd_per_hour-a.f.net_usd_per_hour;}).slice(0,6);
 var picked=[],used=0,cap=0,net=0;
 cand.forEach(function(x){var hpw=x.f.effort_hours/x.f.weeks;
 if(used+hpw<=state.budget+1e-9){picked.push(x);used+=hpw;cap+=x.f.capital_usd;net+=x.f.net_value_usd;}});
 return'<div class="shortline"><b>Farm shortlist</b> '+
-(picked.length?picked.map(function(x){return esc(x.r.name)+" "+M.fmtMoney(x.f.net_usd_per_hour)+"/h";}).join(" · "):"nothing fits")+
-' <span class="small">— '+M.fmtMoney(cap)+" · "+M.fmtMoney(net)+" net · "+used.toFixed(2)+" h/wk</span>"+
+(picked.length?picked.map(function(x){return esc(x.r.name)+" "+M.fmtMoney(x.f.net_usd_per_hour)+"/h";}).join(" · "):(cand.length?"nothing fits":"no FARM rows here"))+
+' <span class="small">— '+M.fmtMoney(cap)+" · "+M.fmtMoney(net)+" net · "+used.toFixed(2)+" h/wk. FARM-only: net beats the 4% T-bill on the deposit and pays ≥$25/h; MARGINAL rows may pay more $/h on bigger deposits yet miss that bar.</span>"+
 ' <label class="budget">Budget '+state.budget+' h/wk <input type="range" id="budget" min="1" max="10" step="0.5" value="'+state.budget+'"></label></div>';}
 function boardHtml(){var cats={},chains={};
 D.rows.forEach(function(r){if(r.category)cats[r.category]=1;r.chains.forEach(function(c){chains[c]=1;});});
@@ -143,7 +141,7 @@ sel("chain","Chain","All chains",Object.keys(chains).sort(),state.chain)+
 .map(function(s){return'<option value="'+s[0]+'"'+(s[0]===state.sort?" selected":"")+">"+s[1]+"</option>";}).join("")+
 '</select></div><button class="btn" id="csv">CSV</button><button class="btn ghost" id="clear">Reset</button><span class="count" id="count"></span></div>'+
 '<div id="cmpbar"></div><div id="tablewrap"></div>'+
-'<p class="small">Click a row for figure, peers, plan. Ranges: 10th–90th pct, 200 refits. Deposit $5k–$50k.</p></div>';
+'<p class="small">Click a row: figure, peers, plan. Ranges: 10th–90th pct, 200 refits.</p></div>';
 }else if(state.lane==="live"){
 html+=lanesHtml+'<div class="card"><h2>Live tokens — the pricing anchors</h2><p class="small">24 largest tokened protocols; the line fits all '+
 F.train_size+' with a cap. Actual vs fitted eyeballs the fit.</p>'+
@@ -259,6 +257,7 @@ pill(f.verdict_net)+'<span class="dtag">'+esc(r.category||"—")+"</span>"+r.cha
 '<div class="card"><h2>Nearest priced peers · their tokens trade</h2>'+
 (peers.length?tbl(["!Token","!Category","TVL","Market cap","Cap / TVL","Held-out model"],peers,"ev"):'<p class="small">No priced peer in this category.</p>')+"</div></div>"+
 '<div><div class="card farmcard"><h2>Farm verdict '+pill(f.verdict_net)+'</h2><div class="sumline" id="dsum"></div>'+matrix+
+'<p class="small">Drop = implied × share × deposit ÷ (TVL + deposit); net = drop − fees. FARM: net beats T-bill, ≥$25/h; SKIP: fees exceed drop.</p>'+
 '<div class="bench"><h3>Benchmarks</h3>'+bench+"</div>"+
 '<div class="sandbox"><div><label>Drop share: <span id="dsharev">'+pct(sc.share*100)+'</span></label><input type="range" id="dshare" min="1" max="20" step="0.5" value="'+sc.share*100+'"></div>'+
 '<div><label>Deposit: <span id="ddepv">'+money(f.capital_usd)+'</span></label><input type="range" id="ddep" min="1000" max="50000" step="100" value="'+f.capital_usd+'"></div></div></div></div></div>'+

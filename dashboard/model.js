@@ -1,5 +1,4 @@
-/* Launch Radar model core (launch-radar-7): one file builds the board
-   and powers the page — pricing, odds, farm math, recompute. */
+/* Launch Radar model core (launch-radar-7): builds the board, powers the page. */
 (function(){
 "use strict";
 var GAS={};
@@ -30,7 +29,7 @@ var body=whole?groupInt(a):groupInt(Math.floor(a))+"."+("0"+Math.round((a%1)*100
 return(x<0?"-$":"$")+body;}
 function fmtPct1(x){return x.toFixed(1)+"%";}
 
-/* snapshot */
+
 function normalizeSnapshot(raw){
 if(!raw||typeof raw!=="object"||Array.isArray(raw))throw new Error("snapshot is not an object");
 if(parseDate(raw.as_of)===null)throw new Error("snapshot as_of missing");
@@ -72,7 +71,7 @@ for(var i=0;i<EX_HEADS.length;i++)
 if(p.name===EX_HEADS[i]||p.name.indexOf(EX_HEADS[i]+" ")===0)return"exchange product";
 return null;}
 
-/* pricing: log(cap) on [1, log(TVL), terms] + category factors */
+/* pricing: log(cap) line + category factors */
 var TERM_DEFS=[
 {id:"age",label:"log age in years"},{id:"chains",label:"log chain count"},
 {id:"growth",label:"weekly change"},{id:"curvature",label:"size curvature"},
@@ -119,7 +118,7 @@ var sum=0;
 line.termIds.forEach(function(id){sum+=line.coefs[id]*termValue(id,o,line.center,medAge);});
 var cs=clamp(sum,-TERM_CLAMP,TERM_CLAMP);
 return{log:line.intercept+line.slope*Math.log(o.tvl)+cs,termSum:cs};}
-/* Category factors: shrunk winsorized residuals, n/(n+prior). */
+/* category factors: shrunk winsorized residuals */
 function fitSpec(train,termIds,prior,medAge,catMode){
 var line=fitLine(train,termIds,medAge),byCat={};
 train.forEach(function(o){
@@ -139,7 +138,7 @@ return{fitted:Math.max(1,Math.round(base*catFactor)),base:base,
 sizeMultiple:r4(base/o.tvl),categoryFactor:catFactor,
 termAdjustment:r4(Math.exp(b.termSum))};}
 
-/* conformal bands from OOF residuals */
+/* conformal bands */
 function quantile(sorted,q){
 return sorted[Math.min(sorted.length-1,Math.max(0,Math.ceil((sorted.length+1)*q)-1))];}
 function conformalBands(train,oof){
@@ -175,7 +174,7 @@ var off=bands.byCategory[catKey(o)]||bands.global;
 return{low:Math.max(1,Math.round(fitted*Math.exp(off.q10))),high:Math.round(fitted*Math.exp(off.q90)),
 q25:Math.max(1,Math.round(fitted*Math.exp(off.q25))),q75:Math.round(fitted*Math.exp(off.q75))};}
 
-/* Token odds: ridge logistic on peer features, deterministic GD. */
+/* token odds: ridge logistic, deterministic GD */
 var ODDS_FEATURES=[
 {id:"age",label:"years listed, ln"},{id:"cat",label:"category token share, shrunk"},
 {id:"size",label:"size, ln TVL"},{id:"growth",label:"7-day TVL growth"},
@@ -307,7 +306,7 @@ steps.push("The numbers: "+cap+" for "+farm.weeks+" weeks via "+farm.entry_chain
 steps.push("Exit rule, checked weekly: withdraw if TVL prints below "+fmtMoney(farm.exit_tvl_usd)+" (−17%) or "+o.name+" announces a snapshot was taken; fees covered above a "+fmtPct1(farm.breakeven_share*100)+" drop share, "+fmtPct1(farm.breakeven_odds*100)+" odds. Cost: about "+gas+" of gas. Time: 5 minutes a week, 10 to exit.");
 return steps;}
 
-/* browser recompute from the published fit */
+/* browser recompute */
 function recomputeRow(fit,row){
 var obs={slug:row.slug,tvl:row.tvl_usd,chains:row.chains,change7d:row.change_7d,
 ageDays:row.age_days,category:row.category,hash:slugHash(row.slug)};
@@ -321,7 +320,7 @@ var ctx={globalRate:fit.global_launch_rate,catRate:oi.category_launch_rate,media
 var ofit={ctx:ctx,featureIds:oi.feature_ids,intercept:oi.intercept,weights:oi.weights,mu:oi.mu,sd:oi.sd,base:!oi.feature_ids.length};
 var od=r4(oddsPredict(ofit,obs));
 return{fitted:fitted,odds:od,implied:Math.max(1,Math.round(fitted*od))};}
-/* FNV-1a row checksum; page and builder agree. */
+/* FNV-1a checksum */
 function boardChecksum(rows){
 var h=2166136261;
 rows.forEach(function(r){

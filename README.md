@@ -113,7 +113,11 @@ deposit); fees = entry + two touches/week + exit at cheapest-chain gas
 ($4.50–$0.02, unlisted $0.40), plus $2.50 and gas for a second chain;
 time = 1 + 0.2×weeks hours. FARM: net beats the 4%/yr T-bill on the deposit
 and pays ≥ $25/hour (26 rows). MARGINAL: net positive (141). SKIP: fees
-exceed the drop (30). Each detail publishes break-even drop share (fees
+exceed the drop (30). Best FARM row at the printed scenario: Katana DEX,
+$48.18/h (net $163.80 on a $5,000 deposit against a $46.15 T-bill); the
+highest net $/hour overall is MARGINAL — Polymarket International at
+$74.06/h nets $251.81 on $50,000, below its $461.54 T-bill. Each detail
+publishes break-even drop share (fees
 only, and fees + T-bill), break-even odds, the exit TVL (−17%), a live
 sandbox, and 9–10 dated steps costed per step. Yield earned while farming
 is excluded, so nets are conservative.
@@ -124,24 +128,31 @@ Ranks are by implied value (fitted × odds). The range under each rank is
 the 10th–90th percentile across 200 bootstrap refits (seed 20261114) of
 the shipped spec — a rank whose range spans 40 places is a coin flip, and
 the board says so. Verdict pills show net of fees with the drop − fees
-split beside them; the shortlist picks greedily by net $/hour under a
-weekly-hours budget. Every number on the page recomputes in the browser
+split beside them; the shortlist picks greedily by net $/hour among FARM
+rows only, under a weekly-hours budget, and the Worth-farming card names
+the best FARM row (Katana DEX, $48.18/h). MARGINAL rows can pay more per
+hour on bigger deposits yet miss the T-bill bar — the cover states that
+beside the shortlist, so "farm" never points at a row the verdicts refuse.
+Every number on the page recomputes in the browser
 from the published fit; the integrity strip fails visibly if a recompute
 ever disagreed.
 
 ## Screenshots
 
-- `1-board.jpg` — evidence-first cover: stat cards, formula, 758 accounting
-  bar, integrity strip, value/odds/honesty evidence, scenario controls,
-  farm shortlist, and the top 10 ranked rows with rank ranges, odds bars,
+- `1-board.jpg` — evidence-first cover: stat cards (Worth farming: 26 of
+  197, best FARM Katana DEX $48.18/h), formula, 758 accounting bar,
+  integrity strip, value/odds/honesty evidence, scenario controls, the
+  FARM-only shortlist ($30,000 · $869.42 net · 1.70 h/wk) with its
+  T-bill-bar note, and the top 10 ranked rows with rank ranges, odds bars,
   P25–P75 and net-of-fees verdicts.
 - `2-detail.jpg` — Nado Spot (#30, FARM): full header with rank range,
   implied-value card with bands and recompute line, value decomposition
   with per-rung held-out miss, nearest priced peers, farm verdict with net
-  matrix, T-bill benchmarks, break-evens and sandbox sliders, and the
-  10-step costed farm plan.
-- `3-filtered.jpg` — FARM verdict filter sorted by net $/h: all 26 FARM
-  rows, filter chips and counts visible, table filling the frame.
+  matrix and drop-formula footnote, T-bill benchmarks, break-evens and
+  sandbox sliders, and the 10-step costed farm plan.
+- `3-filtered.jpg` — FARM verdict filter sorted by net $/h: 26 FARM rows
+  (24 in frame), the FARM-only shortlist on top, filter chips and counts
+  visible, table filling the frame.
 - `4-ledger.jpg` — full audit in one frame: value ladder with estimator ×
   prior grid, odds ladder with ridge λ grid, held-out performance and
   range honesty, self-checks, category factors, assumptions.
@@ -154,7 +165,7 @@ node main.ts --input /input/snapshot.json --output /output
 
 Reads the snapshot, runs the gates, writes `board.json`, `data.js`,
 `dashboard/`, `screenshots/` and `dossier.json` (via the vendored
-`buildDossier`; dossier text 65,487 of 65,536 bytes, whole). Node 22
+`buildDossier`; dossier text 65,504 of 65,536 bytes, whole). Node 22
 standard library only; deterministic — two runs are byte-identical
 (board.json sha256
 bda846c050d696fb95132d9cc633695e8d6308fa11b6b7d71794f4a2234bdf84 on the
